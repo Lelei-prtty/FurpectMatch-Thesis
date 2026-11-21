@@ -228,7 +228,7 @@ export default function ModelOutputPanel({
             </span>
           </div>
           <p className="mt-1 text-sm text-[#989797]">
-            Output from our trained Graph Attention Network. It compares your answers with every available pet, scores
+            Output from our trained Relational Graph Convolutional Network. It compares your answers with every available pet, scores
             each one, and ranks them. Your best match comes first.
           </p>
         </div>
