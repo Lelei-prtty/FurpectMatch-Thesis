@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Home, Users, Search, Heart, MessageSquare, Bell, X } from 'lucide-react'
 import SideBar from '../PetGuardian/Sidebar.jsx'
 import MessageModal from '../PetGuardian/MessageModal.jsx'
@@ -210,6 +210,21 @@ export default function GuardianDashboard({ openProfileOnMount, openMessageNameO
   const [petsLoading, setPetsLoading] = useState(SHOW_DATASET_PETS)
   const [petsError, setPetsError] = useState(null)
 
+  // A key that changes whenever a provider adds, removes or changes a listing. The recommendations are asked
+  // for again when it changes, so a newly added pet is scored by the model and can show up without a reload.
+  const listingsKey = useMemo(() => providerPets.map((pet) => pet.id).sort().join(','), [providerPets])
+  // Also re-score every 45 seconds while the page is open, in case the API had not picked a new listing up yet.
+  const [recsTick, setRecsTick] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!document.hidden) setRecsTick((tick) => tick + 1)
+    }, 45000)
+    return () => clearInterval(timer)
+  }, [])
+  // Which preferences the list on screen was scored for. A refresh with the same preferences happens quietly
+  // (the list stays visible); a first load or new preferences show "Finding your best matches...".
+  const recsLoadedFor = useRef(null)
+
   // Favorites are saved in Supabase, so they are still there after a refresh or on another device.
   useEffect(() => {
     let cancelled = false
@@ -304,9 +319,11 @@ export default function GuardianDashboard({ openProfileOnMount, openMessageNameO
     let cancelled = false
 
     async function loadRecommendations() {
-      setRecsLoading(true)
+      const quiet = recsLoadedFor.current === prefsVersion
+      let failed = false
+      if (!quiet) setRecsLoading(true)
       setRecsError(null)
-      setRecsNotice('')
+      if (!quiet) setRecsNotice('')
       try {
         if (hasPetPreferences()) {
           const { chosen, answers } = preferencesForModel(getPetPreferences())
@@ -337,15 +354,20 @@ export default function GuardianDashboard({ openProfileOnMount, openMessageNameO
       } catch (err) {
         if (cancelled) return
         console.error('Failed to load recommendations', err)
-        setRecsError(err.message)
+        failed = true
+        // A failed background refresh (for example the API waking up) keeps the list already on screen.
+        if (!quiet) setRecsError(err.message)
       } finally {
-        if (!cancelled) setRecsLoading(false)
+        if (!cancelled) {
+          setRecsLoading(false)
+          if (!failed) recsLoadedFor.current = prefsVersion
+        }
       }
     }
 
     loadRecommendations()
     return () => { cancelled = true }
-  }, [apiPets.length, prefsVersion, prefsLoaded]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [apiPets.length, prefsVersion, prefsLoaded, listingsKey, recsTick]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // A provider can approve a request or send a message while this page is open.
   // Keep requests, chats and the approval notice up to date (only re-render on change).
