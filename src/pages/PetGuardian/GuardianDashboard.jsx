@@ -73,6 +73,10 @@ const adoptionHistory = []
 const RECOMMENDED_COUNT = 6 // how many recommended pets show at first
 const RECOMMENDED_PAGE = 12 // how many more each "Show more" adds
 
+// How many pets to ask the model to rank when the dataset pets are switched off (SHOW_DATASET_PETS = false).
+// The API always holds at least the 239 dataset pets, so 200 is always a valid request size.
+const RECS_FETCH_COUNT = 200
+
 // The API normalizes match % within the guardian's preferred species, so a pet
 // of another species can come back below 0. Clamp so the badge reads 0-100%.
 function toRecommended(apiPet) {
@@ -234,10 +238,10 @@ export default function GuardianDashboard({ openProfileOnMount, openMessageNameO
 
   // 1) The pet catalogue
   useEffect(() => {
-    // Dataset pets are switched off: nothing to load, and no recommendations to wait for.
+    // Dataset pets are switched off: nothing to load here. (The recommendations below do NOT wait for
+    // this list any more: the API ranks the pets providers added, so they load on their own.)
     if (!SHOW_DATASET_PETS) {
       setPetsLoading(false)
-      setRecsLoading(false)
       return undefined
     }
 
@@ -290,8 +294,13 @@ export default function GuardianDashboard({ openProfileOnMount, openMessageNameO
   // (not just a top 6) so the search/filters can pick the best matches among what's
   // left. Uses the person's own saved preferences when they have them; otherwise
   // (or if those can't be scored) falls back to the demo survey profile.
+  //
+  // With SHOW_DATASET_PETS on, this waits for the dataset catalogue (apiPets) and asks for all of it.
+  // With it off, the API ranks the pets providers added (it reads them from Supabase), so there is no
+  // catalogue to wait for: ask for RECS_FETCH_COUNT pets straight away.
   useEffect(() => {
-    if (apiPets.length === 0 || !prefsLoaded) return undefined
+    if ((SHOW_DATASET_PETS && apiPets.length === 0) || !prefsLoaded) return undefined
+    const recsCount = Math.max(apiPets.length, RECS_FETCH_COUNT)
     let cancelled = false
 
     async function loadRecommendations() {
@@ -309,7 +318,7 @@ export default function GuardianDashboard({ openProfileOnMount, openMessageNameO
             return
           }
           try {
-            const data = await getRecommendationsForPreferences(answers, apiPets.length)
+            const data = await getRecommendationsForPreferences(answers, recsCount)
             if (cancelled) return
             setRecommendedPets(data.recommendations.map(toRecommended))
             setRecsSource('preferences')
@@ -321,7 +330,7 @@ export default function GuardianDashboard({ openProfileOnMount, openMessageNameO
             setRecsNotice(`${err.message} Showing matches for demo profile ${demoGuardianId} instead.`)
           }
         }
-        const data = await getRecommendations(demoGuardianId, apiPets.length)
+        const data = await getRecommendations(demoGuardianId, recsCount)
         if (cancelled) return
         setRecommendedPets(data.recommendations.map(toRecommended))
         setRecsSource('demo')
