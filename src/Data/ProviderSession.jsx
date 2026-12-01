@@ -1,6 +1,6 @@
 import { getCurrentUser } from './Accounts.jsx'
 import { getApplicantProfile, getRequestsCache, loadRequests } from './Requests.jsx'
-import { supabase } from '../lib/supabaseClient.js'
+import { supabase } from '../Data/supabaseClient.js'
 
 // ---------------------------------------------------------------------------
 // Provider data layer
@@ -156,6 +156,16 @@ function fromRow(row) {
   // Several photos live in photo_paths; older rows only have photo_path.
   const photoPaths =
     Array.isArray(row.photo_paths) && row.photo_paths.length ? row.photo_paths : row.photo_path ? [row.photo_path] : []
+  // Extra details the matching model uses live in model_features (the add-pet form does not ask for them yet).
+  let features = row.model_features
+  if (typeof features === 'string') {
+    try {
+      features = JSON.parse(features)
+    } catch {
+      features = null
+    }
+  }
+  const mf = features && typeof features === 'object' ? features : {}
   const listing = {
     id: row.id,
     providerId: row.provider_id,
@@ -165,7 +175,7 @@ function fromRow(row) {
     breed: row.breed,
     age: row.age,
     gender: row.gender,
-    size: row.size ?? '',
+    size: (row.size || mf.pet_size_raw || '').replace(/\s*\(.*\)\s*$/, ''),
     color: row.color ?? '',
     vaccinated: Boolean(row.vaccinated),
     spayedNeutered: Boolean(row.spayed_neutered),
@@ -181,6 +191,16 @@ function fromRow(row) {
     area: row.area ?? null,
     status: row.status,
     createdAt: row.created_at,
+    // shown in the pet's detail window; empty means "Not provided"
+    listedBy: row.provider_type || row.provider_name || null,
+    temperament: mf.pet_temperament || null,
+    activityLevel: mf.pet_activity_level ?? null,
+    aloneTolerance: mf.alone_tolerance ?? null,
+    otherAnimals: mf.interaction_other_animals ?? null,
+    outdoorFrequency: mf.outdoor_frequency || null,
+    exercise: mf.exercise || null,
+    housing: mf.housing || null,
+    careInstructions: row.care_instructions || null,
   }
   listing.health = healthLabel(listing)
   return listing
@@ -403,16 +423,16 @@ export function getPublicListings() {
       image: l.image || null,
       images: l.images || [],
       area: l.area || null,
-      listedBy: l.providerName || null,
-      temperament: l.description || null,
+      listedBy: l.listedBy || l.providerName || null,
+      temperament: l.temperament || l.description || null,
       goodWithKids: typeof l.goodWithKids === 'boolean' ? l.goodWithKids : null,
-      activityLevel: null,
-      aloneTolerance: null,
-      otherAnimals: null,
-      outdoorFrequency: null,
-      exercise: null,
-      housing: null,
-      careInstructions: l.specialNeeds || null,
+      activityLevel: l.activityLevel ?? null,
+      aloneTolerance: l.aloneTolerance ?? null,
+      otherAnimals: l.otherAnimals ?? null,
+      outdoorFrequency: l.outdoorFrequency || null,
+      exercise: l.exercise || null,
+      housing: l.housing || null,
+      careInstructions: l.careInstructions || l.specialNeeds || null,
     }))
 }
 
@@ -474,4 +494,3 @@ export async function updateApplicationStatus(requestId, status, providerId = ow
     return { ok: false, reason: 'server' }
   }
 }
-  
