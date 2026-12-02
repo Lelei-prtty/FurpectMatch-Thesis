@@ -414,7 +414,7 @@ export default function GuardianDashboard({ openProfileOnMount, openMessageNameO
   const getHeaderText = () => {
     const headers = {
       'dashboard': { title: 'Browse Pets', desc: 'Find your perfect companion and submit adoption requests in one place.' },
-      'applications': { title: 'My Applications', desc: 'Review the adoption applications and next steps.' },
+      'applications': { title: 'My Applicants', desc: 'Review the adoption applications and next steps.' },
       'favorites': { title: 'My Favorites', desc: 'Pets you saved so you can look at them again.' },
       'messages': { title: 'My Messages', desc: 'View conversations with pet providers.' },
       'profile': { title: 'My Profile', desc: 'Manage your account details and adoption preferences.' },

@@ -21,6 +21,7 @@ import NotificationModal from '../../components/NotificationModal.jsx';
 import MessagesTab from '../../components/MessagesTab.jsx';
 import { getConversations, startApprovedThread, startMessagesSync } from '../../Data/Messaging.jsx';
 import { usePresenceHeartbeat } from '../../Data/Presence.jsx';
+import { useNotifications } from '../../Data/Notifications.jsx';
 import { getCurrentUser, subscribeToUser } from '../../Data/Accounts.jsx';
 import {
   addListing,
@@ -70,6 +71,8 @@ function EmptyState({ children }) {
 const ProviderDashboard = ({ openProfileOnMount }) => {
   const navigate = useNavigate();
   usePresenceHeartbeat();
+  // Unread count for the bell. The notifications themselves are shown by NotificationModal.
+  const { unreadCount: unreadNotifications } = useNotifications();
   const [user, setUser] = useState(() => getCurrentUser());
   const [activeTab, setActiveTab] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -171,7 +174,7 @@ const ProviderDashboard = ({ openProfileOnMount }) => {
   const navigationItems = [
     { id: 'dashboard', label: 'Dashboard', icon: Home },
     { id: 'pets', label: 'My Pets', icon: Heart },
-    { id: 'applications', label: 'Applications', icon: Users, badge: pendingApplications || undefined },
+    { id: 'applications', label: 'Applicants', icon: Users, badge: pendingApplications || undefined },
     { id: 'messages', label: 'Messages', icon: MessageSquare, badge: unreadMessages || undefined },
     { id: 'reviews', label: 'Reviews & Ratings', icon: Star },
   ];
@@ -249,6 +252,17 @@ const ProviderDashboard = ({ openProfileOnMount }) => {
     setSelectedApplication(null);
     setSelectedChatId(requestId);
     setActiveTab('messages');
+  };
+
+  // Clicking a notification takes the provider to the request it is about.
+  const openNotification = async (notification) => {
+    setShowNotifications(false);
+    if (notification.type !== 'adoption_request') return;
+    setActiveTab('applications');
+    // The new request may not be in this page's list yet: read it again, then open it.
+    const { apps } = await refresh();
+    const application = apps.find((a) => a.id === notification.requestId);
+    if (application) setSelectedApplication(application);
   };
 
   // --- headers --------------------------------------------------------------
@@ -543,12 +557,12 @@ const ProviderDashboard = ({ openProfileOnMount }) => {
               type="button"
               className="relative rounded-lg p-2 transition-colors hover:bg-[#CACACA]/20"
               onClick={() => setShowNotifications(true)}
-              aria-label="Notifications"
+              aria-label={unreadNotifications > 0 ? `Notifications (${unreadNotifications} unread)` : 'Notifications'}
             >
               <Bell className="h-5 w-5 text-[#683B0D]" />
-              {pendingApplications > 0 && (
-                <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#CEA74E] text-xs font-bold text-white">
-                  {pendingApplications}
+              {unreadNotifications > 0 && (
+                <span className="absolute right-0 top-0 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#CEA74E] px-1 text-xs font-bold text-white">
+                  {unreadNotifications > 9 ? '9+' : unreadNotifications}
                 </span>
               )}
             </button>
@@ -602,7 +616,12 @@ const ProviderDashboard = ({ openProfileOnMount }) => {
           setActiveTab('dashboard');
         }}
       />
-      <NotificationModal open={showNotifications} onClose={() => setShowNotifications(false)} userRole="Provider" />
+      <NotificationModal
+        open={showNotifications}
+        onClose={() => setShowNotifications(false)}
+        userRole="Provider"
+        onOpenItem={openNotification}
+      />
     </div>
   );
 };
