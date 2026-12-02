@@ -26,6 +26,11 @@
 //    ('unverified' | 'pending' | 'verified' | 'rejected').
 //  - This file needs the profile columns from "Block A" (first_name, last_name,
 //    verification_status, terms_accepted_at, terms_version) to exist in Supabase.
+//
+// Forgotten password:
+//  - requestPasswordReset(email) emails a reset link that opens /reset-password.
+//  - resetPassword(newPassword) saves the new password for the person who opened that link
+//    (the link signs them in with a short recovery session).
 
 import { clearStoredSession, isSupabaseConfigured, setRememberChoice, supabase } from '../lib/supabaseClient.js'
 
@@ -652,6 +657,78 @@ export async function changePassword(userId, currentPassword, newPassword) {
     return { ok: true }
   } catch (error) {
     console.error('Password change failed', error)
+    return NETWORK_ERROR
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Public API: forgotten password
+// ---------------------------------------------------------------------------
+
+/**
+ * Emails a password-reset link. Resolves { ok: true } or { ok: false, reason, errors?, message? }.
+ * Supabase answers "ok" whether or not the address has an account, and so do we, so nobody can
+ * use this form to find out which emails are registered.
+ * The link opens /reset-password (that URL must be in Supabase > Authentication > URL Configuration).
+ */
+export async function requestPasswordReset(email) {
+  const emailError = validateEmail(email)
+  if (emailError) return { ok: false, reason: 'validation', errors: { email: emailError } }
+  if (!isSupabaseConfigured) return NOT_CONFIGURED
+
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(normalizeEmail(email), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    })
+    if (error) {
+      if (isRateLimit(error)) return RATE_LIMITED
+      console.error('Password reset request failed', error)
+      return { ok: false, reason: 'server', message: 'We couldn’t send the reset email right now. Please try again.' }
+    }
+    return { ok: true }
+  } catch (error) {
+    console.error('Password reset request failed', error)
+    return NETWORK_ERROR
+  }
+}
+
+/**
+ * Saves a new password for the person who opened a reset link. Opening the link signs them in
+ * with a short "recovery" session, so getCurrentUser() is set when this is called.
+ * Resolves { ok: true, role } or { ok: false, reason, errors?, message? }.
+ */
+export async function resetPassword(newPassword) {
+  if (!isSupabaseConfigured) return NOT_CONFIGURED
+  if (!currentUser) {
+    return {
+      ok: false,
+      reason: 'expired',
+      message: 'This reset link has expired or was already used. Please request a new one.',
+    }
+  }
+
+  const newError = validatePassword(newPassword, { email: currentUser.email, fullName: currentUser.fullName })
+  if (newError) return { ok: false, reason: 'validation', errors: { newPassword: newError } }
+
+  try {
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    if (error) {
+      if (error.code === 'same_password') {
+        return { ok: false, reason: 'validation', errors: { newPassword: 'Choose a password different from your old one.' } }
+      }
+      if (error.code === 'weak_password') {
+        return { ok: false, reason: 'validation', errors: { newPassword: error.message || 'Choose a stronger password.' } }
+      }
+      if (error.name === 'AuthSessionMissingError') {
+        return { ok: false, reason: 'expired', message: 'This reset link has expired. Please request a new one.' }
+      }
+      if (isRateLimit(error)) return RATE_LIMITED
+      console.error('Password reset failed', error)
+      return { ok: false, reason: 'server', message: 'We couldn’t save your new password. Please try again.' }
+    }
+    return { ok: true, role: currentUser.role }
+  } catch (error) {
+    console.error('Password reset failed', error)
     return NETWORK_ERROR
   }
 }

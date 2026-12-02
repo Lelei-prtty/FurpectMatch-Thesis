@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import guardianLoginImage from '../../Assets/icons/guardian-icon.svg'
+import ForgotPasswordModal from '../../components/ForgotPasswordModal.jsx'
 import { setGuardianId, getGuardianId } from '../../Data/GuardianSession.jsx'
 import { authenticate, getCurrentUser, startSession, validateEmail } from '../../Data/Accounts.jsx'
 
@@ -93,6 +94,12 @@ export default function GuardianLogIn() {
                 <p className="mt-3 text-[#989797]">Find pets, save favorites, and submit adoption requests with ease.</p>
               </div>
               <form className="space-y-5" onSubmit={handleSubmit} noValidate>
+                {location.state?.notice && !formError && (
+                  <div role="status" className="rounded-3xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+                    {location.state.notice}
+                  </div>
+                )}
+
                 {formError && (
                   <div role="alert" className="rounded-3xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                     {formError}
@@ -235,44 +242,9 @@ export default function GuardianLogIn() {
         </div>
       </div>
 
-      {/* Forgot Password pop up Modal */}
       {showForgotPassword && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
-          onClick={closeForgotPasswordModal}
-        >
-          <div
-            className="w-full max-w-md rounded-[28px] bg-white p-8 shadow-2xl ring-1 ring-black/5"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-sm uppercase tracking-[0.25em] text-[#683B0D]">Guardian access</p>
-                <h2 className="mt-3 text-2xl font-semibold text-[#683B0D]">Reset your password</h2>
-              </div>
-              <button
-                type="button"
-                onClick={closeForgotPasswordModal}
-                className="text-[#989797] hover:text-[#683B0D] text-xl leading-none"
-                aria-label="Close"
-              >
-                ×
-              </button>
-            </div>
-            <p className="mt-4 text-sm leading-6 text-[#989797]">
-              Resetting a forgotten password by email isn't available yet, because the system can't send emails.
-              If you're already logged in, you can change your password from your Profile.
-            </p>
-            <button
-              type="button"
-              onClick={closeForgotPasswordModal}
-              className="mt-6 w-full rounded-full bg-[#683B0D] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#CEA74E]"
-            >
-              Back to log in
-            </button>
-          </div>
-        </div>
+        <ForgotPasswordModal role="guardian" onClose={closeForgotPasswordModal} />
       )}
-    </div> 
+    </div>
   )
-} 
+}
