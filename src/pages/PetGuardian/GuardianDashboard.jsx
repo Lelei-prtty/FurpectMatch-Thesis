@@ -499,7 +499,7 @@ export default function GuardianDashboard({ openProfileOnMount, openMessageNameO
   const navigationItems = [
     { id: 'dashboard', label: 'Dashboard', icon: Home },
     { id: 'favorites', label: 'Favorites', icon: Heart },
-    { id: 'applications', label: 'My Applications', icon: Users },
+    { id: 'applications', label: 'My Applicants', icon: Users },
     { id: 'messages', label: 'Messages', icon: MessageSquare, badge: unreadMessages || undefined },
   ]
 
