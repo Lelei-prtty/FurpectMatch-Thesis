@@ -1,6 +1,6 @@
 import { getCurrentUser } from './Accounts.jsx'
 import { getApplicantProfile, getRequestsCache, loadRequests } from './Requests.jsx'
-import { supabase } from '../Data/supabaseClient.js'
+import { supabase } from '../lib/supabaseClient.js'
 
 // ---------------------------------------------------------------------------
 // Provider data layer
