@@ -229,8 +229,8 @@ export default function PetPreferencesForm({ values, onFieldChange }) {
             label="Preferred activity level of your pet"
             value={values.activityLevel}
             onChange={setValue('activityLevel')}
-            lowLabel="Low energy"
-            highLabel="Very active"
+            lowLabel="Calm"
+            highLabel="Playful"
           />
           <ScaleSelector
             label="Do you travel a lot?"
