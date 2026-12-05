@@ -534,12 +534,12 @@ export default function ProviderRegister() {
                         }}
                         className="mt-2 w-full rounded-3xl border border-[#CACACA] bg-white px-4 py-3 text-sm text-[#683B0D] outline-none focus:border-[#CEA74E] focus:ring-2 focus:ring-[#CACACA]/20"
                       >
-                        <option>Toy Breed 26cm</option>
-                        <option>Small Breed 27cm-40cm</option>
-                        <option>Medium Breed 41cm-55cm</option>
+                        <option>Toy Breed (26cm)</option>
+                        <option>Small Breed (27cm-40cm)</option>
+                        <option>Medium Breed (41cm-55cm)</option>
                         <option>Medium-Large Breed</option>
-                        <option>Large Breed 56cm-70cm</option>
-                        <option>Giant Breed 71cm+</option>
+                        <option>Large Breed (56cm-70cm)</option>
+                        <option>Giant Breed (71cm+)</option>
                       </select>
                     </label>
                     <div className="block text-sm font-semibold text-[#683B0D] sm:col-span-2">
