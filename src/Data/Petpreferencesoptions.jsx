@@ -121,28 +121,27 @@ export function preferencesForModel(preferences) {
 }
 
 export const AGE_RANGE_OPTIONS = [
-  'Puppy/kitten (less than 5 months)',
+  'Less than 5 months old',
   '5 months old - 8 months old',
   '8 months old - 1 year old',
-  '1 year old - 5 years old',
-  '5 years old and above',
+  '1 year old - 5 years old and Above',
 ]
 
 export const PET_SIZE_OPTIONS = [
-  'Tiny pet-size (20cm)',
-  'Lap pet-size (20cm - 35.5cm)',
-  'Average pet-size (35.5cm - 61cm)',
-  'Big pet-size (61cm and above)',
-]
+  'Toy Breed (26cm)',
+  'Small Breed (27cm-40cm)',
+  'Medium Breed (41cm-55cm)',
+  'Medium-Large Breed',  
+  'Large Breed (56cm-70cm)',
+  'Giant Breed (71cm+)',
+]  
 
 export const PET_SEX_OPTIONS = ['Male', 'Female', 'No Preference']
 
 export const TEMPERAMENT_OPTIONS = [
   'Low reaction to loud noises, children, or sudden movements',
-  'Low daily energy; content with minimal playtime',
   'Prefers quiet environments, warms up slowly to strangers',
   'Approaches strangers willingly, rarely shows aggression',
-  'Needs 1-2+ hours of active play or stimulation daily',
   'Alerts owner to strangers; territorial of home space',
   'Follows owner room to room; dislikes being alone',
 ]
@@ -154,9 +153,8 @@ export const HOUSING_TYPE_OPTIONS = [
 
 export const EXERCISE_TIME_OPTIONS = [
   'Less than 30 minutes',
+  '30 minutes',
   '30 minutes to 1 hour',
-  '1 to 2 hours',
-  'More than 2 hours',
 ]
 
 export const PET_STAY_OPTIONS = ['Indoor', 'Outdoor', 'Both']

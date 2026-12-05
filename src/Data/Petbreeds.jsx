@@ -8,13 +8,22 @@ export const BREEDS_BY_SPECIES = {
     'Chow Chow', 'Cocker Spaniel', 'Corgi', 'Dachshund', 'Doberman', 'French Bulldog', 'German Shepherd',
     'Golden Retriever', 'Great Dane', 'Jack Russell Terrier', 'Japanese Spitz', 'Labrador Retriever',
     'Maltese', 'Pit Bull', 'Pomeranian', 'Poodle', 'Pug', 'Rottweiler', 'Samoyed', 'Schnauzer',
-    'Shiba Inu', 'Shih Tzu', 'Siberian Husky', 'Yorkshire Terrier', 'Mixed breed',
+    'Shiba Inu', 'Shih Tzu', 'Siberian Husky', 'Yorkshire Terrier',
+    // Breed names from the validated demo pet data
+    'American Bulldog', 'American Pit Bull Terrier', 'Basset Hound', 'English Cocker Spaniel',
+    'English Setter', 'German Shorthaired', 'Great Pyrenees', 'Havanese', 'Japanese Chin', 'Keeshond',
+    'Leonberger', 'Miniature Pinscher', 'Newfoundland', 'Saint Bernard', 'Scottish Terrier',
+    'Staffordshire Bull Terrier', 'Wheaten Terrier',
+    'Mixed breed',
   ],
   Cat: [
     'Puspin', 'Abyssinian', 'American Shorthair', 'Bengal', 'Birman', 'British Shorthair',
     'Domestic Longhair', 'Domestic Shorthair', 'Exotic Shorthair', 'Himalayan', 'Maine Coon',
     'Norwegian Forest Cat', 'Persian', 'Ragdoll', 'Russian Blue', 'Scottish Fold', 'Siamese',
-    'Sphynx', 'Mixed breed',
+    'Sphynx',
+    // Breed names from the validated demo pet data
+    'Bombay', 'Egyptian Mau',
+    'Mixed breed',
   ],
   Rabbit: [
     'Angora', 'Californian', 'Dutch', 'English Lop', 'Flemish Giant', 'Holland Lop', 'Lionhead',
